@@ -30,9 +30,9 @@ def _scopes(account: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(scope for mod in MODULES if mod.ACCOUNT == account for scope in mod.SCOPES))
 
 
-def sign_in(account: str, config_path: str | None = None) -> str:
+def sign_in(account: str, config_path: str | None = None, client_file: str | None = None) -> str:
     """Sign in one account. The command calls this; the MCP server does not collect passwords."""
-    return signin.sign_in(account, _scopes(account), config_path)
+    return signin.sign_in(account, _scopes(account), config_path, client_file)
 
 
 def _adapt(spec: dict, run: Callable) -> Tool:

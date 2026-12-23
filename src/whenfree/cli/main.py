@@ -203,7 +203,7 @@ def cmd_connect(args) -> int:
         text, _ = tools.call("connected_accounts", {}, config_path=args.config)
         print(text)
         return 0
-    print(tools.sign_in(args.service, args.config))
+    print(tools.sign_in(args.service, args.config, args.client_file))
     return 0
 
 
@@ -321,8 +321,12 @@ def _parser() -> argparse.ArgumentParser:
     co = sub.add_parser("connect", help="sign in a service so its MCP tools can run",
                         description="Sign in Google (Gmail and Drive), Microsoft (Outlook and Teams), Slack, GitHub, "
                                     "Notion, Linear or HubSpot. Without a name, says which are signed in. "
-                                    "The token stays on this computer. The MCP server is what uses the tools.")
+                                    "The token stays on this computer. The MCP server is what uses the tools. "
+                                    "The first Google sign-in walks you through making a sign-in client "
+                                    "and picks up the downloaded file by itself.")
     co.add_argument("service", nargs="?", choices=tools.ACCOUNTS)
+    co.add_argument("--client-file", metavar="PATH",
+                    help="an OAuth client JSON you already downloaded (Google or Microsoft); it is copied, never printed")
     co.add_argument("--config", metavar="FILE")
     return p
 
