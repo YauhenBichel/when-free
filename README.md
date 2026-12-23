@@ -228,6 +228,8 @@ Then just ask: *"Here's the recruiter's message. Which of those times can I do?"
 
 Calendar tools work with no sign-in. The mail, chat and work tools appear only for services you signed in with `whenfree connect <service>` (Google, Microsoft, Slack, GitHub, Notion, Linear, HubSpot); tokens stay on your computer. `whenfree schema` prints the full list with arguments.
 
+**Gmail and Drive, the first time.** Google lets an app read Gmail only through a sign-in client that someone registered, and when-free ships none. Run `whenfree connect google` in a terminal once: it opens each Google Cloud page in turn (project, APIs, consent screen, publish, Desktop app client) and waits for the `client_secret_*.json` your browser downloads. It moves that file into `~/.config/when-free/` (readable only by you) and opens the Google sign-in. Publishing the app keeps the sign-in alive past Google's 7-day limit for apps in testing. Google will warn that the app is unverified, which is expected for a client only you use. If you already have the file, run `whenfree connect google --client-file PATH`.
+
 | Tool | What it does | Read-only |
 |---|---|---|
 | `free_slots` | Free time per day. Takes `days`, or `from` and `to`, or a `message`, plus `hours`, `min_minutes`, `buffer_minutes`, `timezone`, `weekends`, `all_day_busy`, `include_busy` | yes |

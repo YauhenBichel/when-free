@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import getpass
+import sys
 
 from ..core.errors import Problem
-from .connect import oauth
+from .connect import oauth, setup, store
 
 OAUTH = {
     "google": ("https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token"),
@@ -22,7 +23,17 @@ HINTS = {
 }
 
 
-def sign_in(account: str, scopes: tuple[str, ...], config_path: str | None) -> str:
+def sign_in(account: str, scopes: tuple[str, ...], config_path: str | None, client_file: str | None = None,
+            interactive: bool | None = None) -> str:
+    if client_file is not None:
+        if account not in OAUTH:
+            raise Problem(f"{account} signs in with a token, not a client file")
+        saved = setup.import_client(account, client_file, config_path)
+        print(f"Saved the client as {saved} (only you can read it).", flush=True)
+    if interactive is None:
+        interactive = sys.stdin.isatty() and sys.stdout.isatty()
+    if account == "google" and interactive and not _has_client(account, config_path):
+        setup.guide_google(config_path)
     if account in OAUTH:
         if account == "microsoft":
             print("Teams channel history and posting may need an admin to approve the app.", flush=True)
@@ -35,3 +46,9 @@ def sign_in(account: str, scopes: tuple[str, ...], config_path: str | None) -> s
     if not secret.strip():
         raise Problem("no token was given")
     return oauth.save_token(account, config_path, secret)
+
+
+def _has_client(account: str, config_path: str | None) -> bool:
+    data = store.read(f"{account}-client.json", config_path) or {}
+    data = data.get("installed") or data.get("web") or data
+    return bool(data.get("client_id") and data.get("client_secret"))

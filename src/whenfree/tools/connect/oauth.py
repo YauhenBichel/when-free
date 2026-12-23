@@ -74,10 +74,11 @@ def _client(account: str, config_path: str | None) -> dict:
     data = store.read(f"{account}-client.json", config_path) or {}
     data = data.get("installed") or data.get("web") or data
     if not data.get("client_id") or not data.get("client_secret"):
+        guided = " Run it in a terminal and it walks you through making one." if account == "google" else ""
         raise Problem(
-            f"save a desktop OAuth client as {file} "
-            f'(keys "client_id" and "client_secret", or Google\'s "installed" object). '
-            "Do not paste the secret into chat."
+            f"{account} has no sign-in client yet.{guided} "
+            f"Or download a desktop OAuth client JSON and run: whenfree connect {account} --client-file PATH "
+            f"(it is kept as {file}). Do not paste the secret into chat."
         )
     return data
 
